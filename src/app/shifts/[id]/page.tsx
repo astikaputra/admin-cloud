@@ -35,7 +35,9 @@ export default function ShiftDetailPage() {
   const kasAwal       = Number(report.kas_awal) || 0;
   const kasAkhir      = report.kas_akhir ? Number(report.kas_akhir) : null;
   const totalPend     = Number(report.total_pendapatan) || 0;
-  const seharusnya    = kasAwal + totalPend;
+  const totalCash     = Number(report.total_cash ?? report.total_pendapatan) || 0;
+  const totalQris     = Number(report.total_qris) || 0;
+  const seharusnya    = kasAwal + totalCash;
   const selisih       = kasAkhir !== null ? kasAkhir - seharusnya : null;
 
   return (
@@ -83,9 +85,12 @@ export default function ShiftDetailPage() {
         <div className="bg-white border rounded-xl p-5 mb-6">
           <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Rekap Kas</h2>
           <div className="space-y-2 text-sm">
-            {[['Kas Awal', fmtRp(kasAwal)], ['+ Total Pendapatan', fmtRp(totalPend)], ['Seharusnya di Kas', fmtRp(seharusnya)]].map(([l, v]) => (
+            {[['Kas Awal', fmtRp(kasAwal)], ['+ Total Pendapatan (Cash + QRIS)', fmtRp(totalPend)], ['Seharusnya di Kas (Cash)', fmtRp(seharusnya)]].map(([l, v]) => (
               <div key={l} className="flex justify-between"><span className="text-gray-500">{l}</span><span className="font-medium">{v}</span></div>
             ))}
+            {totalQris > 0 && (
+              <div className="flex justify-between"><span className="text-gray-500">Pembayaran QRIS (non-kas)</span><span className="font-medium text-purple-700">{fmtRp(totalQris)}</span></div>
+            )}
             {kasAkhir !== null && <>
               <div className="flex justify-between border-t pt-2"><span className="text-gray-500">Kas Akhir (aktual)</span><span className="font-medium">{fmtRp(kasAkhir)}</span></div>
               <div className={`flex justify-between font-semibold ${selisih === 0 ? 'text-green-700' : selisih! > 0 ? 'text-blue-700' : 'text-red-700'}`}>
@@ -107,6 +112,9 @@ export default function ShiftDetailPage() {
                 <span className="text-xs text-gray-600 flex-1">{t.customer_name ?? '—'}</span>
                 <span className="text-xs text-gray-500">{t.driver_name ?? '—'}</span>
                 <span className="font-semibold text-gray-800">{fmtRp(t.price)}</span>
+                <span className={`text-xs px-1.5 py-0.5 rounded-full ${t.payment_method === 'qris' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}`}>
+                  {t.payment_method === 'qris' ? 'QRIS' : 'Cash'}
+                </span>
                 <span className={`text-xs px-1.5 py-0.5 rounded-full ${t.state === 'completed' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
                   {t.state === 'completed' ? 'Selesai' : 'Aktif'}
                 </span>

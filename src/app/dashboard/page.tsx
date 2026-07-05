@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import CloudNav from '@/components/CloudNav';
 import { cloudApi, fmtRp } from '@/lib/api';
 import { isLoggedIn } from '@/lib/auth';
-import type { Gateway } from '@/lib/types';
+import type { Gateway, DriverTypeStat } from '@/lib/types';
 
 const CAT_COLOR: Record<string, string> = {
   transup: '#2563EB',
@@ -24,6 +24,7 @@ interface TodayData {
   open_shifts: number;
   closed_shifts: number;
   by_category: CategoryStat[];
+  by_driver_type?: DriverTypeStat[];
   hourly: HourlyPoint[];
 }
 
@@ -111,6 +112,7 @@ export default function DashboardPage() {
   }, [router, load]);
 
   const maxCatTrip = Math.max(...(today?.by_category ?? []).map(c => c.trip), 1);
+  const byDriverType = (today?.by_driver_type ?? []).filter(d => d.driver_type !== null);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -197,6 +199,30 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
+
+            {/* Breakdown per tipe driver */}
+            {byDriverType.length > 0 && (
+              <div className="bg-white border rounded-xl p-5">
+                <h2 className="font-semibold text-sm text-gray-700 mb-4">Per Tipe Driver</h2>
+                <div className="flex gap-6 flex-wrap">
+                  {byDriverType.map(d => (
+                    <div key={d.driver_type} className="min-w-[120px]">
+                      <div className="text-xs text-gray-500 mb-1 capitalize">{d.driver_type}</div>
+                      <div className="text-4xl font-extrabold text-purple-700">{d.trip}</div>
+                      <div className="text-xs text-gray-400 mt-0.5">trip</div>
+                      <div className="text-xl font-bold text-blue-700 mt-2">{fmtRp(d.pendapatan ?? 0)}</div>
+                      <div className="text-xs text-gray-400 mt-0.5">pendapatan</div>
+                      {(d.net_driver_income ?? 0) > 0 && (
+                        <>
+                          <div className="text-sm font-semibold text-green-700 mt-1">{fmtRp(d.net_driver_income ?? 0)}</div>
+                          <div className="text-xs text-gray-400">net driver</div>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Gateway status */}
             <div>

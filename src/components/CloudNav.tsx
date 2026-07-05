@@ -10,6 +10,7 @@ const NAV = [
   { href: '/drivers',          label: 'Driver'          },
   { href: '/loket-users',      label: 'User Loket'      },
   { href: '/shifts',           label: 'Laporan Shift'   },
+  { href: '/settlements',      label: 'Settlement Driver' },
   { href: '/trips',            label: 'Laporan Trip'    },
   { href: '/reports/daily',    label: 'Harian'          },
   { href: '/reports/monthly',  label: 'Bulanan'         },

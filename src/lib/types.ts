@@ -35,8 +35,33 @@ export interface ShiftCloud {
 export interface TripCloud {
   id: number; gateway_id: string; local_id: number;
   counter_label: string | null; category: string;
-  driver_code: string | null; driver_name: string | null;
+  driver_code: string | null; driver_name: string | null; driver_type: string | null;
   customer_name: string | null; ticket_no: string | null;
   price_list_name: string | null; price: number;
+  total_price: number; port_management_fee: number; net_driver_income: number;
   state: string; dispatched_at: string; completed_at: string | null;
+}
+
+export interface DriverTypeStat {
+  driver_type: string | null;
+  trip?: number;
+  total_trip?: number;
+  pendapatan?: number;
+  total_pendapatan?: number;
+  net_driver_income?: number;
+  total_net_income?: number;
+}
+
+export interface ShiftSettlementCloud {
+  id: number; gateway_id: string; local_id: number;
+  shift_local_id: number | null;
+  driver_code: string | null; driver_name: string | null;
+  counter_label: string | null;
+  total_trips: number; total_revenue: number;
+  port_management_fee: number; net_earnings: number;
+  status: 'pending' | 'closed';
+  closed_at: string | null; closed_by_role: string | null; closed_by_name: string | null;
+  wa_sent: boolean; wa_error: string | null;
+  telegram_sent: boolean; telegram_error: string | null;
+  email_sent: boolean; email_error: string | null;
 }

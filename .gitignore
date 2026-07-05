@@ -1,0 +1,26 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# env files (kecuali .env.example)
+.env
+.env.local
+.env.production
+.env*.local
+
+# misc
+.DS_Store
+npm-debug.log*

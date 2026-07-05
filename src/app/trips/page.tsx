@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import CloudNav from '@/components/CloudNav';
 import { cloudApi, fmtRp, fmtDt, downloadWithAuth } from '@/lib/api';
 import { isLoggedIn } from '@/lib/auth';
-import type { TripCloud } from '@/lib/types';
+import type { TripCloud, DriverTypeStat } from '@/lib/types';
 
 const CAT_LABEL: Record<string, string> = { transup:'Trans-UP', pickup:'Pick-UP', ojek:'Ojek', sewa:'Sewa Motor' };
 
@@ -78,18 +78,39 @@ export default function TripsPage() {
 
         {/* Stats */}
         {stats && (
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            {[
-              { label: 'Total Trip', value: stats.total_trip },
-              { label: 'Selesai', value: stats.completed },
-              { label: 'Total Pendapatan', value: fmtRp(stats.total_pendapatan), highlight: true },
-            ].map(s => (
-              <div key={s.label} className={`p-4 rounded-xl border ${s.highlight ? 'bg-green-50 border-green-200' : 'bg-white'}`}>
-                <div className="text-xs text-gray-500">{s.label}</div>
-                <div className={`font-bold text-lg ${s.highlight ? 'text-green-800' : 'text-gray-800'}`}>{s.value}</div>
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              {[
+                { label: 'Total Trip',       value: stats.total_trip,                      bg: 'bg-white' },
+                { label: 'Selesai',          value: stats.completed,                       bg: 'bg-white' },
+                { label: 'Total Pendapatan', value: fmtRp(stats.total_pendapatan),         bg: 'bg-green-50 border-green-200', bold: 'text-green-800' },
+                { label: 'Net Income Driver',value: fmtRp(stats.total_net_income ?? 0),   bg: 'bg-blue-50 border-blue-200',  bold: 'text-blue-800' },
+              ].map(s => (
+                <div key={s.label} className={`p-4 rounded-xl border ${s.bg}`}>
+                  <div className="text-xs text-gray-500">{s.label}</div>
+                  <div className={`font-bold text-lg ${s.bold ?? 'text-gray-800'}`}>{s.value}</div>
+                </div>
+              ))}
+            </div>
+            {((stats.by_driver_type as DriverTypeStat[] | undefined) ?? []).filter((d: DriverTypeStat) => d.driver_type !== null).length > 0 && (
+              <div className="bg-white border rounded-xl p-4 mb-4">
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Per Tipe Driver</div>
+                <div className="flex gap-6 flex-wrap">
+                  {((stats.by_driver_type as DriverTypeStat[]) ?? []).filter((d: DriverTypeStat) => d.driver_type !== null).map((d: DriverTypeStat) => (
+                    <div key={d.driver_type} className="min-w-[120px]">
+                      <div className="text-xs text-gray-500 capitalize mb-1">{d.driver_type}</div>
+                      <div className="text-3xl font-extrabold text-purple-700">{d.total_trip}</div>
+                      <div className="text-xs text-gray-400">trip</div>
+                      <div className="text-base font-bold text-blue-700 mt-1">{fmtRp(d.total_pendapatan ?? 0)}</div>
+                      <div className="text-xs text-gray-400">pendapatan</div>
+                      <div className="text-sm font-semibold text-green-700 mt-0.5">{fmtRp(d.total_net_income ?? 0)}</div>
+                      <div className="text-xs text-gray-400">net driver</div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
 
         {/* Table */}
@@ -101,6 +122,7 @@ export default function TripsPage() {
                 <th className="px-4 py-3 text-left">Tiket</th>
                 <th className="px-4 py-3 text-left">Kategori</th>
                 <th className="px-4 py-3 text-left">Driver</th>
+                <th className="px-4 py-3 text-left">Tipe</th>
                 <th className="px-4 py-3 text-left">Pelanggan</th>
                 <th className="px-4 py-3 text-left">Destinasi</th>
                 <th className="px-4 py-3 text-right">Harga</th>
@@ -109,13 +131,14 @@ export default function TripsPage() {
             </thead>
             <tbody className="divide-y">
               {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">Memuat...</td></tr>
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400">Memuat...</td></tr>
               ) : trips.map(t => (
                 <tr key={t.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 text-xs">{fmtDt(t.dispatched_at)}</td>
                   <td className="px-4 py-3 font-mono text-xs">{t.ticket_no ?? '—'}</td>
                   <td className="px-4 py-3 text-xs">{CAT_LABEL[t.category] ?? t.category}</td>
                   <td className="px-4 py-3 text-xs">{t.driver_name ?? '—'}</td>
+                  <td className="px-4 py-3 text-xs capitalize text-gray-500">{t.driver_type ?? '—'}</td>
                   <td className="px-4 py-3 text-xs">{t.customer_name ?? '—'}</td>
                   <td className="px-4 py-3 text-xs text-gray-500">{t.price_list_name ?? '—'}</td>
                   <td className="px-4 py-3 text-right font-medium">{fmtRp(t.price)}</td>
