@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cloudApi } from '@/lib/api';
-import { saveToken } from '@/lib/auth';
+import { saveToken, saveUser } from '@/lib/auth';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,6 +18,7 @@ export default function LoginPage() {
     try {
       const { data } = await cloudApi.post('/admin/login', { username, password });
       saveToken(data.token);
+      saveUser(data.user);
       router.push('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.error ?? 'Login gagal.');

@@ -52,6 +52,30 @@ export interface DriverTypeStat {
   total_net_income?: number;
 }
 
+export const MENU_LABELS: Record<string, string> = {
+  'dashboard': 'Dashboard',
+  'price-lists': 'Master Harga',
+  'drivers': 'Driver',
+  'loket-users': 'User Loket',
+  'shifts': 'Laporan Shift',
+  'shift-settlements': 'Settlement Driver',
+  'trips': 'Laporan Trip',
+  'gateways': 'Gateway',
+  'roles': 'Role',
+  'admin-users': 'Admin User',
+};
+
+export interface Role {
+  id: number; name: string; menus: string[];
+  admin_users_count?: number;
+}
+
+export interface AdminUserCloud {
+  id: number; name: string; username: string;
+  role_id: number | null; role: Role | null;
+  is_active: boolean;
+}
+
 export interface ShiftSettlementCloud {
   id: number; gateway_id: string; local_id: number;
   shift_local_id: number | null;
