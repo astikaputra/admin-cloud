@@ -3,7 +3,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
   "env": {
+<<<<<<< HEAD
     "NEXT_PUBLIC_CLOUD_API_URL": "https://api.wirasa-solutions.com/api/api/v1"
+=======
+    "NEXT_PUBLIC_CLOUD_API_URL": "https://api.wirasa-solutions/api"
+>>>>>>> 530de7fcbec33de5a80499531c07cb836c729bee
   },
   "headers": [
     {
